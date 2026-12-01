@@ -20,11 +20,12 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 
+import com.rutacampus.app.ui.lugares.LugaresFragment; // [David]
+
 // TODO: Descomentar cuando los compañeros suban sus módulos correspondientes:
 // import androidx.lifecycle.ViewModelProvider;
 // import com.rutacampus.app.ui.inicio.InicioFragment;   // [Uriel]
 // import com.rutacampus.app.ui.mapa.MapaFragment;       // [Uriel]
-// import com.rutacampus.app.ui.lugares.LugaresFragment; // [David]
 // import com.rutacampus.app.viewmodel.RutaViewModel;    // [Isaac]
 
 public class MainActivity extends AppCompatActivity {
@@ -95,8 +96,7 @@ public class MainActivity extends AppCompatActivity {
                 // TODO: Descomentar cuando Uriel implemente MapaFragment
                 // fragmentSeleccionado = new MapaFragment();
             } else if (itemId == R.id.nav_lugares) {
-                // TODO: Descomentar cuando David implemente LugaresFragment
-                // fragmentSeleccionado = new LugaresFragment();
+                fragmentSeleccionado = new LugaresFragment(); // [David]
             }
 
             if (fragmentSeleccionado != null) {

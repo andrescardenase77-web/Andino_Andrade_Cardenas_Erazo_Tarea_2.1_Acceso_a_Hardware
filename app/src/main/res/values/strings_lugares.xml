@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pestana Lugares (David) -->
+    <string name="lugares_titulo">Lugares del campus</string>
+    <string name="lugares_subtitulo">Selecciona tu destino para iniciar la ruta</string>
+    <string name="lugares_contador">%1$d destinos disponibles</string>
+    <string name="lugares_destino_label">TU DESTINO</string>
+    <string name="lugares_sin_destino">Ningún destino seleccionado</string>
+    <string name="lugares_destino_actual">%1$s</string>
+    <string name="lugares_coordenadas">Lat %1$.5f · Lon %2$.5f</string>
+    <string name="lugares_icono_contenido">Ubicación de %1$s</string>
+    <string name="lugares_check_contenido">Destino activo</string>
+</resources>
