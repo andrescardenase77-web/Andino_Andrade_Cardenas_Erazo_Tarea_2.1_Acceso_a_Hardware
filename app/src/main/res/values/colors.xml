@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="color_primary">#1B5E20</color>
+    <color name="color_primary_dark">#0D3B12</color>
+    <color name="color_primary_light">#4C8C4A</color>
+    <color name="color_secondary">#0277BD</color>
+    <color name="color_on_primary">#FFFFFF</color>
+    <color name="color_background">#F5F7F5</color>
+    <color name="color_surface">#FFFFFF</color>
+    <color name="color_text_primary">#1C1B1F</color>
+    <color name="color_text_secondary">#5F6368</color>
+
+    <!-- Estados y alertas -->
+    <color name="color_banner_error_bg">#C62828</color>
+    <color name="color_banner_warning_bg">#EF6C00</color>
+    <color name="color_banner_text">#FFFFFF</color>
+    <color name="color_success">#2E7D32</color>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RutaCampus</string>
+
+    <!-- BottomNavigationView -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_mapa">Mapa</string>
+    <string name="nav_lugares">Lugares</string>
+
+    <!-- Reglas de negocio: alertas de ubicación y GPS -->
+    <string name="aviso_sin_permiso_ubicacion">Sin acceso a ubicación. Concede el permiso de ubicación para usar RutaCampus.</string>
+    <string name="aviso_gps_desactivado">El GPS está desactivado. Activa la ubicación del dispositivo para iniciar una ruta.</string>
+    <string name="aviso_sin_acceso_ubicacion">No existe acceso a la ubicación en este momento.</string>
+    <string name="accion_conceder_permiso">Permitir</string>
+    <string name="accion_activar_gps">Activar GPS</string>
+
+    <!-- Mensajes base de navegación -->
+    <string name="destino_alcanzado">Destino alcanzado</string>
+    <string name="sin_destino_seleccionado">Ningún destino seleccionado</string>
+    <string name="seleccionar_destino_primero">Selecciona un destino antes de iniciar la navegación.</string>
+    <string name="ruta_ya_activa">Ya existe una ruta activa. Cancélala antes de iniciar otra.</string>
+    <string name="btn_iniciar_ruta">Iniciar ruta</string>
+    <string name="btn_cancelar_ruta">Cancelar ruta</string>
+</resources>
