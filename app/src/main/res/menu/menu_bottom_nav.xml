@@ -2,16 +2,16 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_inicio"
-        android:icon="@android:drawable/ic_menu_compass"
+        android:icon="@drawable/ic_nav_inicio"
         android:title="@string/nav_inicio" />
 
     <item
         android:id="@+id/nav_mapa"
-        android:icon="@android:drawable/ic_dialog_map"
+        android:icon="@drawable/ic_nav_mapa"
         android:title="@string/nav_mapa" />
 
     <item
         android:id="@+id/nav_lugares"
-        android:icon="@android:drawable/ic_menu_mylocation"
+        android:icon="@drawable/ic_nav_lugares"
         android:title="@string/nav_lugares" />
 </menu>

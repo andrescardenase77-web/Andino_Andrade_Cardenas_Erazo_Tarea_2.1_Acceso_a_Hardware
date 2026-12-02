@@ -85,6 +85,24 @@ public final class CalculadorRuta {
     }
 
     /**
+     * Calcula la distancia total aproximada siguiendo los segmentos de una polilinea de ruta.
+     */
+    public static float calcularLongitudRutaMetros(@NonNull List<GeoPoint> puntos) {
+        if (puntos.size() < 2) {
+            return 0f;
+        }
+        float total = 0f;
+        for (int i = 0; i < puntos.size() - 1; i++) {
+            GeoPoint a = puntos.get(i);
+            GeoPoint b = puntos.get(i + 1);
+            total += calcularDistanciaMetros(
+                    a.getLatitude(), a.getLongitude(),
+                    b.getLatitude(), b.getLongitude());
+        }
+        return total;
+    }
+
+    /**
      * Sobrecarga para generar puntos de ruta desde {@link Location} hasta {@link LugarCampus}.
      */
     @NonNull

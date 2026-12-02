@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pestanas Inicio y Mapa (Uriel) -->
+    <string name="inicio_titulo">Navegación GPS en Campus</string>
+    <string name="inicio_subtitulo">Consulta tu posición, destino y controla la ruta activa</string>
+    <string name="inicio_ubicacion_label">UBICACIÓN ACTUAL</string>
+    <string name="inicio_destino_label">DESTINO SELECCIONADO</string>
+    <string name="inicio_distancia_label">DISTANCIA APROXIMADA</string>
+    <string name="inicio_ruta_label">RUTA A SEGUIR</string>
+
+    <string name="estado_sin_destino">Sin destino</string>
+    <string name="estado_listo">Listo para iniciar</string>
+    <string name="estado_en_ruta">Ruta activa</string>
+    <string name="estado_sin_acceso">Sin acceso GPS</string>
+
+    <string name="ubicacion_obteniendo">Obteniendo señal GPS…</string>
+    <string name="ubicacion_no_disponible">Sin acceso a ubicación</string>
+    <string name="coordenadas_formato">Lat %1$.5f · Lon %2$.5f</string>
+    <string name="distancia_no_disponible">--</string>
+    <string name="destino_sin_descripcion">Elige un lugar en la pestaña Lugares para comenzar.</string>
+    <string name="ruta_sin_indicacion">Selecciona un destino y presiona Iniciar ruta.</string>
+    <string name="ruta_lista_indicacion">Presiona Iniciar ruta para comenzar la navegación.</string>
+    <string name="ruta_alcanzada_detalle">Has llegado dentro de los 15 m del destino seleccionado.</string>
+
+    <string name="btn_elegir_destino">Elegir destino</string>
+    <string name="btn_ver_en_mapa">Ver en mapa</string>
+    <string name="btn_centrar_mapa">Centrar mapa</string>
+    <string name="mapa_titulo">Mapa del Campus</string>
+    <string name="mapa_marcador_usuario">Tu ubicación actual</string>
+</resources>

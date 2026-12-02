@@ -22,44 +22,44 @@ public final class LugaresCampusData {
         lugares.add(new LugarCampus(
                 1,
                 "Entrada principal",
-                "Acceso peatonal y vehicular principal al campus.",
-                -0.20990,
-                -78.48960));
+                "Garita principal sobre la Av. General Rumiñahui.",
+                -0.31498,
+                -78.44235));
 
         lugares.add(new LugarCampus(
                 2,
                 "Biblioteca",
-                "Sala de lectura, prestamo de libros y zonas de estudio.",
-                -0.21050,
-                -78.48910));
+                "Biblioteca Alejandro Segovia, salas de lectura y estudio.",
+                -0.31404,
+                -78.44379));
 
         lugares.add(new LugarCampus(
                 3,
                 "Laboratorio",
-                "Laboratorios de computo y practicas especializadas.",
-                -0.21110,
-                -78.48840));
+                "Laboratorios de Ingeniería y Cómputo del campus.",
+                -0.31484,
+                -78.44637));
 
         lugares.add(new LugarCampus(
                 4,
-                "Bloque academico",
-                "Aulas y oficinas de las carreras del campus.",
-                -0.21020,
-                -78.48800));
+                "Bloque académico",
+                "Bloque Central de aulas (Bloques A, B, C y D).",
+                -0.31401,
+                -78.44548));
 
         lugares.add(new LugarCampus(
                 5,
-                "Cafeteria",
-                "Area de alimentos y descanso de la comunidad universitaria.",
-                -0.21080,
-                -78.48990));
+                "Cafetería",
+                "Restaurante y cafetería estudiantil junto al área central.",
+                -0.31502,
+                -78.44573));
 
         lugares.add(new LugarCampus(
                 6,
                 "Parada de buses",
-                "Punto de embarque del transporte publico cercano al campus.",
-                -0.20940,
-                -78.48870));
+                "Parada de buses ESPE en la Av. General Rumiñahui.",
+                -0.31542,
+                -78.44213));
 
         LUGARES = Collections.unmodifiableList(lugares);
     }

@@ -15,11 +15,14 @@ import com.rutacampus.app.model.EstadoRuta.Estado;
 import com.rutacampus.app.model.LugarCampus;
 import com.rutacampus.app.service.CalculadorRuta;
 import com.rutacampus.app.service.GpsLocationHelper;
+import com.rutacampus.app.service.RedVialCampus;
 
 import org.osmdroid.util.GeoPoint;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * ViewModel compartido entre InicioFragment, MapaFragment y LugaresFragment.
@@ -31,8 +34,10 @@ public class RutaViewModel extends AndroidViewModel
         implements GpsLocationHelper.LocationListenerCallback {
 
     private static final float DISTANCIA_DESCONOCIDA = -1f;
+    private static final float UMBRAL_RECALCULO_EXTERIOR_M = 25.0f;
 
     private final GpsLocationHelper gpsLocationHelper;
+    private final ExecutorService routingExecutor = Executors.newSingleThreadExecutor();
     private final MutableLiveData<EstadoRuta> estadoRutaLiveData = new MutableLiveData<>();
     private final MutableLiveData<LugarCampus> destinoSeleccionadoLiveData = new MutableLiveData<>();
     private final MutableLiveData<String> mensajeEventoLiveData = new MutableLiveData<>();
@@ -44,6 +49,13 @@ public class RutaViewModel extends AndroidViewModel
     private LugarCampus destinoSeleccionado = null;
     private boolean rutaActiva = false;
     private boolean destinoAlcanzado = false;
+
+    @NonNull
+    private volatile List<GeoPoint> ultimaRutaCalculada = Collections.emptyList();
+    private double latUltimoOrigenRuta = Double.NaN;
+    private double lonUltimoOrigenRuta = Double.NaN;
+    private int idUltimoDestinoRuta = -1;
+    private volatile boolean calculandoRuta = false;
 
     public RutaViewModel(@NonNull Application application) {
         super(application);
@@ -83,8 +95,11 @@ public class RutaViewModel extends AndroidViewModel
 
         this.destinoSeleccionado = destino;
         this.destinoAlcanzado = false;
+        this.ultimaRutaCalculada = Collections.emptyList();
+        this.idUltimoDestinoRuta = -1;
         destinoSeleccionadoLiveData.setValue(destino);
         publicarEstadoActual(null);
+        solicitarRecalculoRutaSiAplica();
     }
 
     /**
@@ -160,6 +175,7 @@ public class RutaViewModel extends AndroidViewModel
         gpsLocationHelper.iniciarActualizaciones(this);
 
         if (tieneUbicacion) {
+            solicitarRecalculoRutaSiAplica();
             evaluarProgresoEnRuta();
         } else {
             publicarEstadoActual("Buscando señal GPS...");
@@ -173,7 +189,14 @@ public class RutaViewModel extends AndroidViewModel
     public void cancelarRuta() {
         rutaActiva = false;
         destinoAlcanzado = false;
-        publicarEstadoActual("Ruta cancelada");
+        destinoSeleccionado = null;
+        ultimaRutaCalculada = Collections.emptyList();
+        idUltimoDestinoRuta = -1;
+        latUltimoOrigenRuta = Double.NaN;
+        lonUltimoOrigenRuta = Double.NaN;
+        destinoSeleccionadoLiveData.setValue(null);
+        mensajeEventoLiveData.setValue("Ruta cancelada");
+        publicarEstadoActual(null);
     }
 
     @Override
@@ -182,6 +205,7 @@ public class RutaViewModel extends AndroidViewModel
         this.latitudActual = location.getLatitude();
         this.longitudActual = location.getLongitude();
 
+        solicitarRecalculoRutaSiAplica();
         if (rutaActiva && destinoSeleccionado != null) {
             evaluarProgresoEnRuta();
         } else {
@@ -244,25 +268,34 @@ public class RutaViewModel extends AndroidViewModel
         String indicacion = null;
 
         if (tieneUbicacion && destinoSeleccionado != null) {
-            distancia = CalculadorRuta.calcularDistanciaMetros(
-                    latitudActual,
-                    longitudActual,
-                    destinoSeleccionado.getLatitud(),
-                    destinoSeleccionado.getLongitud()
-            );
             indicacion = CalculadorRuta.generarIndicacionDireccion(
                     latitudActual,
                     longitudActual,
                     destinoSeleccionado.getLatitud(),
                     destinoSeleccionado.getLongitud()
             );
-            if (estado == Estado.EN_RUTA) {
-                puntosRuta = CalculadorRuta.generarPuntosRuta(
+            boolean cacheValida = idUltimoDestinoRuta == destinoSeleccionado.getId()
+                    && !ultimaRutaCalculada.isEmpty();
+            if (cacheValida) {
+                distancia = CalculadorRuta.calcularLongitudRutaMetros(ultimaRutaCalculada);
+                if (estado == Estado.EN_RUTA) {
+                    puntosRuta = ultimaRutaCalculada;
+                }
+            } else {
+                distancia = CalculadorRuta.calcularDistanciaMetros(
                         latitudActual,
                         longitudActual,
                         destinoSeleccionado.getLatitud(),
                         destinoSeleccionado.getLongitud()
                 );
+                if (estado == Estado.EN_RUTA) {
+                    puntosRuta = CalculadorRuta.generarPuntosRuta(
+                            latitudActual,
+                            longitudActual,
+                            destinoSeleccionado.getLatitud(),
+                            destinoSeleccionado.getLongitud()
+                    );
+                }
             }
         }
 
@@ -279,12 +312,49 @@ public class RutaViewModel extends AndroidViewModel
                 indicacion,
                 mensajePersonalizado
         );
-        estadoRutaLiveData.setValue(nuevoEstado);
+        estadoRutaLiveData.postValue(nuevoEstado);
+    }
+
+    private void solicitarRecalculoRutaSiAplica() {
+        if (!tieneUbicacion || destinoSeleccionado == null || calculandoRuta) {
+            return;
+        }
+        LugarCampus destino = destinoSeleccionado;
+        double lat = latitudActual;
+        double lon = longitudActual;
+
+        boolean mismoDestino = idUltimoDestinoRuta == destino.getId()
+                && !ultimaRutaCalculada.isEmpty();
+        if (mismoDestino && !Double.isNaN(latUltimoOrigenRuta)) {
+            float mov = CalculadorRuta.calcularDistanciaMetros(
+                    lat, lon, latUltimoOrigenRuta, lonUltimoOrigenRuta);
+            boolean cercaCampus = RedVialCampus.estaCercaDelCampus(getApplication(), lat, lon);
+            float umbral = cercaCampus ? 4.0f : UMBRAL_RECALCULO_EXTERIOR_M;
+            if (mov < umbral) {
+                return;
+            }
+        }
+
+        calculandoRuta = true;
+        routingExecutor.execute(() -> {
+            try {
+                List<GeoPoint> ruta = RedVialCampus.calcularRutaPorCalles(
+                        getApplication(), lat, lon, destino);
+                ultimaRutaCalculada = ruta;
+                latUltimoOrigenRuta = lat;
+                lonUltimoOrigenRuta = lon;
+                idUltimoDestinoRuta = destino.getId();
+                publicarEstadoActual(null);
+            } finally {
+                calculandoRuta = false;
+            }
+        });
     }
 
     @Override
     protected void onCleared() {
         super.onCleared();
         gpsLocationHelper.detenerActualizaciones();
+        routingExecutor.shutdownNow();
     }
 }

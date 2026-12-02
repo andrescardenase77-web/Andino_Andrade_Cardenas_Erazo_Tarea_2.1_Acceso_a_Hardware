@@ -20,13 +20,11 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 
+import androidx.lifecycle.ViewModelProvider;
+import com.rutacampus.app.ui.inicio.InicioFragment;   // [Uriel]
 import com.rutacampus.app.ui.lugares.LugaresFragment; // [David]
-
-// TODO: Descomentar cuando los compañeros suban sus módulos correspondientes:
-// import androidx.lifecycle.ViewModelProvider;
-// import com.rutacampus.app.ui.inicio.InicioFragment;   // [Uriel]
-// import com.rutacampus.app.ui.mapa.MapaFragment;       // [Uriel]
-// import com.rutacampus.app.viewmodel.RutaViewModel;    // [Isaac]
+import com.rutacampus.app.ui.mapa.MapaFragment;       // [Uriel]
+import com.rutacampus.app.viewmodel.RutaViewModel;    // [Isaac]
 
 public class MainActivity extends AppCompatActivity {
 
@@ -35,18 +33,17 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnBannerAccion;
     private BottomNavigationView bottomNavigationView;
 
-    // TODO: Descomentar cuando Isaac implemente RutaViewModel
-    // private RutaViewModel rutaViewModel;
+    private RutaViewModel rutaViewModel;
 
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.RequestMultiplePermissions(),
                     result -> {
                         actualizarEstadoAccesoUbicacion();
-                        // TODO: Notificar a RutaViewModel cuando Isaac lo implemente
-                        // if (tienePermisoUbicacion() && estaGpsActivo()) {
-                        //     rutaViewModel.iniciarActualizacionesUbicacion();
-                        // }
+                        rutaViewModel.verificarEstadoUbicacion();
+                        if (tienePermisoUbicacion() && estaGpsActivo()) {
+                            rutaViewModel.iniciarActualizacionesUbicacion();
+                        }
                     }
             );
 
@@ -60,8 +57,7 @@ public class MainActivity extends AppCompatActivity {
         btnBannerAccion = findViewById(R.id.btn_banner_accion);
         bottomNavigationView = findViewById(R.id.bottom_navigation);
 
-        // TODO: Inicializar ViewModel compartido cuando Isaac suba RutaViewModel
-        // rutaViewModel = new ViewModelProvider(this).get(RutaViewModel.class);
+        rutaViewModel = new ViewModelProvider(this).get(RutaViewModel.class);
 
         configurarNavegacionInferior();
 
@@ -74,6 +70,10 @@ public class MainActivity extends AppCompatActivity {
             solicitarPermisosUbicacion();
         } else {
             actualizarEstadoAccesoUbicacion();
+            rutaViewModel.verificarEstadoUbicacion();
+            if (estaGpsActivo()) {
+                rutaViewModel.iniciarActualizacionesUbicacion();
+            }
         }
     }
 
@@ -82,6 +82,12 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         // Reevaluar permisos y estado del GPS al volver de Ajustes del sistema
         actualizarEstadoAccesoUbicacion();
+        if (rutaViewModel != null) {
+            rutaViewModel.verificarEstadoUbicacion();
+            if (tienePermisoUbicacion() && estaGpsActivo()) {
+                rutaViewModel.iniciarActualizacionesUbicacion();
+            }
+        }
     }
 
     private void configurarNavegacionInferior() {
@@ -90,13 +96,11 @@ public class MainActivity extends AppCompatActivity {
             int itemId = item.getItemId();
 
             if (itemId == R.id.nav_inicio) {
-                // TODO: Descomentar cuando Uriel implemente InicioFragment
-                // fragmentSeleccionado = new InicioFragment();
+                fragmentSeleccionado = new InicioFragment();   // [Uriel]
             } else if (itemId == R.id.nav_mapa) {
-                // TODO: Descomentar cuando Uriel implemente MapaFragment
-                // fragmentSeleccionado = new MapaFragment();
+                fragmentSeleccionado = new MapaFragment();       // [Uriel]
             } else if (itemId == R.id.nav_lugares) {
-                fragmentSeleccionado = new LugaresFragment(); // [David]
+                fragmentSeleccionado = new LugaresFragment();    // [David]
             }
 
             if (fragmentSeleccionado != null) {
@@ -104,6 +108,12 @@ public class MainActivity extends AppCompatActivity {
             }
             return true;
         });
+    }
+
+    public void navegarAPestana(int itemId) {
+        if (bottomNavigationView != null) {
+            bottomNavigationView.setSelectedItemId(itemId);
+        }
     }
 
     private void cargarFragmento(Fragment fragment) {
@@ -116,7 +126,7 @@ public class MainActivity extends AppCompatActivity {
     /**
      * Regla de negocio #1: Solicita ACCESS_FINE_LOCATION y ACCESS_COARSE_LOCATION en tiempo de ejecución.
      */
-    private void solicitarPermisosUbicacion() {
+    public void solicitarPermisosUbicacion() {
         locationPermissionLauncher.launch(new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
@@ -126,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
     /**
      * Verifica si la aplicación cuenta con permiso de ubicación precisa o aproximada.
      */
-    private boolean tienePermisoUbicacion() {
+    public boolean tienePermisoUbicacion() {
         boolean fineGranted = ContextCompat.checkSelfPermission(
                 this, Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED;
@@ -141,7 +151,7 @@ public class MainActivity extends AppCompatActivity {
     /**
      * Verifica si el proveedor GPS del dispositivo está encendido.
      */
-    private boolean estaGpsActivo() {
+    public boolean estaGpsActivo() {
         LocationManager locationManager =
                 (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         return locationManager != null
@@ -172,7 +182,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void abrirAjustesUbicacion() {
+    public void abrirAjustesUbicacion() {
         Intent intent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
         startActivity(intent);
     }

@@ -9,13 +9,16 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.rutacampus.app.MainActivity;
 import com.rutacampus.app.R;
 import com.rutacampus.app.data.LugaresCampusData;
 import com.rutacampus.app.model.LugarCampus;
+import com.rutacampus.app.viewmodel.RutaViewModel;
 
 import java.util.List;
 
@@ -44,6 +47,7 @@ public class LugaresFragment extends Fragment {
 
     private LugarCampus destinoSeleccionado;
     private OnDestinoSeleccionadoListener listener;
+    private RutaViewModel rutaViewModel;
 
     public LugaresFragment() {
         // Constructor publico requerido por el FragmentManager.
@@ -97,9 +101,8 @@ public class LugaresFragment extends Fragment {
     }
 
     /**
-     * Busca quien consumira el destino seleccionado. Hoy se apoya en la interfaz
-     * OnDestinoSeleccionadoListener; cuando Isaac entregue RutaViewModel bastara
-     * con reemplazar la notificacion por la llamada al ViewModel (ver TODO).
+     * Enlaza el destino seleccionado con RutaViewModel compartido (LiveData)
+     * y mantiene compatibilidad con OnDestinoSeleccionadoListener si existe.
      */
     private void ubicarListenerDeIntegracion() {
         Fragment padre = getParentFragment();
@@ -109,13 +112,44 @@ public class LugaresFragment extends Fragment {
             listener = (OnDestinoSeleccionadoListener) requireActivity();
         }
 
-        // TODO(integracion con Isaac): cuando exista RutaViewModel, obtenerlo y
-        // observar el destino compartido con LiveData:
-        // rutaViewModel = new ViewModelProvider(requireActivity()).get(RutaViewModel.class);
-        // rutaViewModel.getDestinoSeleccionado().observe(getViewLifecycleOwner(), this::reflejarDestino);
+        rutaViewModel = new ViewModelProvider(requireActivity()).get(RutaViewModel.class);
+        rutaViewModel.getDestinoSeleccionado().observe(getViewLifecycleOwner(), this::reflejarDestino);
+        rutaViewModel.getMensajeEvento().observe(getViewLifecycleOwner(), mensaje -> {
+            if (mensaje != null && !mensaje.isEmpty() && rvLugares != null) {
+                Snackbar.make(rvLugares, mensaje, Snackbar.LENGTH_LONG).show();
+                rutaViewModel.limpiarMensajeEvento();
+            }
+        });
+    }
+
+    private void reflejarDestino(@Nullable LugarCampus lugar) {
+        destinoSeleccionado = lugar;
+        if (adapter != null) {
+            if (lugar != null) {
+                adapter.seleccionarPorId(lugar.getId());
+            } else {
+                adapter.setPosicionSeleccionada(RecyclerView.NO_POSITION);
+            }
+        }
+        if (tvDestinoActual != null) {
+            actualizarResumenDestino();
+        }
     }
 
     private void seleccionarDestino(@NonNull LugarCampus lugar, int posicion) {
+        if (rutaViewModel != null) {
+            rutaViewModel.seleccionarDestino(lugar);
+            LugarCampus vigente = rutaViewModel.getDestinoSeleccionado().getValue();
+            if (lugar.equals(vigente)) {
+                if (listener != null) {
+                    listener.onDestinoSeleccionado(lugar);
+                }
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).navegarAPestana(R.id.nav_mapa);
+                }
+            }
+            return;
+        }
         adapter.setPosicionSeleccionada(posicion);
         destinoSeleccionado = lugar;
         actualizarResumenDestino();
@@ -123,8 +157,6 @@ public class LugaresFragment extends Fragment {
     }
 
     private void notificarDestinoSeleccionado(@NonNull LugarCampus lugar) {
-        // TODO(integracion con Isaac): reemplazar por el ViewModel compartido.
-        // rutaViewModel.seleccionarDestino(lugar);
         if (listener != null) {
             listener.onDestinoSeleccionado(lugar);
         }
